@@ -341,9 +341,15 @@ state tells them apart.
 The phrases that hand a dictation to the AI ("hey Whisper", "prompt AI") and the one that ends the spoken
 instruction ("end prompt") were only editable on the PC. Now the phone can show and change them too.
 
+**Changed 2026-12-04 (F-83, Dominic):** "hey Whisper" is THE default catchphrase. It is the first row of the
+defaults on the PC and on the phone (order: hey Whisper, prompt AI, prompte I, end prompt), and every screen, intro
+page and example that names the catchphrase says "Hey Whisper". The first "edit" row of the list a person really
+has is still what a screen shows when it can read the list. "prompt AI" stays in the defaults and keeps working;
+lists people already saved are not touched.
+
 `GET /v1/trigger_phrases` (same auth as everything else)
 ```json
-{ "trigger_phrases": [ {"phrase": "prompt AI", "action": "edit"}, {"phrase": "hey Whisper", "action": "edit"},
+{ "trigger_phrases": [ {"phrase": "hey Whisper", "action": "edit"}, {"phrase": "prompt AI", "action": "edit"},
                        {"phrase": "end prompt", "action": "end"} ],
   "actions": [ {"id": "edit", "label": "AI edit"}, {"id": "end", "label": "End of instruction"} ],
   "limits": { "phrases": 40, "phrase_min": 2, "phrase": 60 } }

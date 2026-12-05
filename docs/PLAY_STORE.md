@@ -105,7 +105,7 @@ ads: no, government/financial/health/news: no.
 > • **Your cloud service**: use your own Groq or OpenAI key. The recording goes to that service.
 >
 > Optional AI cleanup removes "um"s, applies "no wait, I mean…" corrections and fixes punctuation, using your own
-> computer or an AI service you choose, with your own key. Say "prompt AI, make this formal" to rewrite what you just
+> computer or an AI service you choose, with your own key. Say "Hey Whisper, make this formal" to rewrite what you just
 > said, or highlight text
 > and say what to change. Skills save a long instruction under a short catchphrase: say "skill grocery list" and your
 > shopping is grouped by aisle.
