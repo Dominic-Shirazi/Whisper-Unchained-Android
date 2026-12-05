@@ -13,17 +13,15 @@ re-check the forms when submitting, they change. Status marks: ✅ done · 🟡 
 
 ## 1. Build
 - ✅ targetSdk 36 (Play's minimum for new apps since 31 Aug 2026). minSdk 31 (Android 12+).
-- 🟡 **App bundle** built for build 43 (commit da0644b, version code 43, version 1.3.0, minSdk 31, all four ABIs, 60,856,722 bytes, SHA-256
-  `52018756ba2956578baee9d13a59b3e57571ff2d036dda0d8ae65c2a2e1d0a45`, at
-  `app/build/outputs/bundle/playRelease/app-play-release.aab`); not uploaded yet.
-  **Do not upload this one.** Dominic decided on 2026-11-24 to keep the name Whisper Unchained and to change the
-  package ID to a neutral one before the first upload (`com.cyrus_studio.dictation`; `full` =
-  `com.cyrus_studio.dictation.full`), so that a later change of name would cost only the display name. The ID is
-  permanent once uploaded. Asked of Gemini as F-82; the bundle to upload is the one built after that.
-  **Build 44 is that bundle** (commit b9cb7ea, version code 44, version 1.3.0, package `com.cyrus_studio.dictation`,
-  60,857,333 bytes, SHA-256 `192ea53abdd177ea22ba8f1bd82400f9a10d6a390ca87b9dba9cbf51756f2b35`, hash checked by
-  Claude, same path). Installed on the S25 beside the old app; not yet opened there (the screen was locked).
-  (`gradlew :app:bundlePlayRelease`), signed with our key, which becomes the **upload key**; enroll in
+- 🟡 **App bundle: build 46 is the one to upload** (commit 67ef5fc, version code 46, version 1.3.0, package
+  `com.cyrus_studio.dictation`, minSdk 31, all four ABIs, 60,860,715 bytes, SHA-256
+  `610506c995623865223713fcac963e382ec587a053c95597e82bdc48597da274`, at
+  `app/build/outputs/bundle/playRelease/app-play-release.aab`); not uploaded yet. Built by Claude on 2026-12-04
+  and checked on the S25 beside the old app. It carries the neutral package ID (Dominic, 2026-11-24: the ID is
+  permanent once uploaded, so it must not carry the name), "Hey Whisper" as the default catchphrase, the one name
+  "Whisper Unchained", and catchphrases that can be changed on a phone with no PC. Builds 43, 44 and 45 are not
+  to be uploaded. Build the bundle on its own: running `assemblePlayRelease` in the same command trims it to
+  one ABI (`gradlew :app:bundlePlayRelease`). It is signed with our key, which becomes the **upload key**; enroll in
   **Play App Signing** (Google holds the app-signing key).
 - ⬜ **ABIs:** GitHub APKs are trimmed to `arm64-v8a` (v1.3, saves ~40 MB). The Play **bundle** should include all ABIs
   (Play delivers only the device's own), so 32-bit Android Go phones and x86 Chromebooks aren't excluded: apply the
@@ -127,9 +125,11 @@ ads: no, government/financial/health/news: no.
   in the icon, the feature graphic, the screenshots or the video.
 
 - **Graphics:** icon 512×512 PNG (alpha OK, ≤ 1 MB); feature graphic 1024×500 (no alpha); 4–8 phone screenshots
-  (1080×1920 or similar, no alpha). Take them on a real phone from build 38: the six screens are listed in the relay
-  message A-68 (home; mic recording with the style sheet; highlight chip and its sheet; Skills; phrase editor;
-  on-phone mode). The images in `docs/store/` are 720 px test renders and are not usable as they are.
+  (1080×1920 or similar, no alpha). **Six phone screenshots are ready** in `docs/play/screenshots/phone/`
+  (1080×2340, no alpha, sample text only, taken on the S25): home, Skills and on-phone mode from build 45, the
+  catchphrase editor from build 46, and the recording style sheet and highlight chip from build 43 (those two
+  screens have not changed, and show no name or catchphrase). The images in `docs/store/` are 720 px test
+  renders and are not usable as they are.
 - **Foldable screenshots** (required from April 2027, accepted now; Play Console > Grow > Store presence > Store
   listings). Google asks for at least one unfolded 1:1 screen, one unfolded 4:3 screen and one folded 10:16 portrait
   screen. Ready to upload, taken on the emulators with sample data only, in `docs/play/screenshots/foldable/`:
