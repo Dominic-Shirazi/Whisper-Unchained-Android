@@ -1,8 +1,9 @@
 <resources>
     <!-- Reason for edit: Renamed product to Whisper Unchained per user decision / contract K-4 -->
+    <!-- Reason for edit: Unify accessibility_service_label to "Whisper Unchained" per F-84 §2 -->
     <string name="app_name">Whisper Unchained</string>
     <string name="app_subtitle">Fast, private voice dictation</string>
-    <string name="accessibility_service_label">Whisper Unchained Dictation</string>
+    <string name="accessibility_service_label">Whisper Unchained</string>
     <string name="settings_title">Whisper Unchained</string>
     <string name="api_url_label">Server Endpoint (/v1)</string>
     <string name="save_settings">Save Settings</string>
@@ -61,9 +62,10 @@
     <string name="from_name_corrections_label">From Name Corrections (Server):</string>
     <string name="name_corrections_title">Heard as → Write as Corrections</string>
     <string name="name_corrections_self_hosted_note">Viewed from desktop server. Edit in desktop Settings.</string>
+    <!-- Reason for edit: Update default visible catchphrase examples to "Hey Whisper" per F-83 -->
     <string name="trigger_words_title">Catchphrase for asking the AI</string>
-    <string name="trigger_words_phrase">Say \"prompt AI\" followed by an instruction</string>
-    <string name="trigger_words_desc">Example: \"The meeting is at noon. Prompt AI, make this formal.\" Applies edits to your spoken text on the fly.</string>
+    <string name="trigger_words_phrase">Say \"Hey Whisper\" followed by an instruction</string>
+    <string name="trigger_words_desc">Example: \"The meeting is at noon. Hey Whisper, make this formal.\" Applies edits to your spoken text on the fly.</string>
     <string name="hint_echo_trim_label">Remove word list echo when Whisper reads it back</string>
     <string name="self_hosted_model_note">Change model in Settings on your desktop PC</string>
 

@@ -121,8 +121,13 @@ fun AboutScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(4.dp))
+                        // Reason for edit: Omit internal build flavor suffix on Play release per F-84 §3
                         Text(
-                            text = "Version ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) · ${BuildConfig.FLAVOR.replaceFirstChar { it.uppercase() }}",
+                            text = if (BuildConfig.FLAVOR == "play") {
+                                "Version ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
+                            } else {
+                                "Version ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) · ${BuildConfig.FLAVOR.replaceFirstChar { it.uppercase() }}"
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary
                         )

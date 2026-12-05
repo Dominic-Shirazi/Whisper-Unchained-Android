@@ -573,8 +573,9 @@ fun IntroScreen(
                                                     fontWeight = FontWeight.Bold
                                                 )
                                                 Spacer(modifier = Modifier.height(2.dp))
+                                                // Reason for edit: Replace "Whisper Unchained Server" product name with plain wording per F-84 §1
                                                 Text(
-                                                    text = "From Whisper Unchained Server on your PC: best accuracy and AI editing",
+                                                    text = "From Whisper Unchained on your PC: best accuracy and AI editing",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -775,7 +776,7 @@ fun IntroScreen(
                                                         )
                                                         Spacer(modifier = Modifier.height(8.dp))
                                                         Text(
-                                                            text = "Your PC didn't answer. Make sure Whisper Unchained Server is running and this phone is on the same Wi-Fi (or Tailscale).",
+                                                            text = "Your PC didn't answer. Make sure Whisper Unchained is running on your PC and this phone is on the same Wi-Fi (or Tailscale).",
                                                             style = MaterialTheme.typography.bodyMedium,
                                                             textAlign = TextAlign.Center
                                                         )
@@ -1582,7 +1583,8 @@ fun IntroScreen(
                                             Spacer(modifier = Modifier.height(12.dp))
                                             StepRow(step = "2", text = "Tap \"Installed apps\" (some phones say \"Downloaded apps\")")
                                             Spacer(modifier = Modifier.height(12.dp))
-                                            StepRow(step = "3", text = "Tap \"Whisper Unchained Dictation\"")
+                                            // Reason for edit: Match updated "Whisper Unchained" accessibility service label per F-84 §2
+                                            StepRow(step = "3", text = "Tap \"Whisper Unchained\"")
                                             Spacer(modifier = Modifier.height(12.dp))
                                             StepRow(step = "4", text = "Turn it on (leave the shortcut switch off)")
                                         }

@@ -94,7 +94,9 @@ private enum class SkillsSubView {
     SKILL_EDITOR
 }
 
+// Reason for edit: Make "hey Whisper" first in ORIGINAL_DEFAULT_PHRASES per F-83
 private val ORIGINAL_DEFAULT_PHRASES = listOf(
+    TriggerPhrase("hey Whisper", "edit"),
     TriggerPhrase("prompt AI", "edit"),
     TriggerPhrase("prompte I", "edit"),
     TriggerPhrase("end prompt", "end")
@@ -681,9 +683,10 @@ fun TriggersScreen(
                                         softWrap = false
                                     )
                                 }
+                                // Reason for edit: Update catchphrase editor worked example to "hey Whisper" per F-83
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
-                                        text = "prompt AI",
+                                        text = "hey Whisper",
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.Normal,
                                         color = normalColor,
@@ -1203,7 +1206,7 @@ fun TriggersScreen(
                             errorMessage = null
                         },
                         label = { Text("Catchphrase (2-60 characters)") },
-                        placeholder = { Text("e.g. prompt AI") },
+                        placeholder = { Text("e.g. hey Whisper") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )

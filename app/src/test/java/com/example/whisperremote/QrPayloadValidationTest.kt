@@ -21,7 +21,7 @@ class QrPayloadValidationTest {
                 SettingsRepository.parseAndValidateQrPayload(json)
                 fail("Expected IllegalArgumentException in play flavor for v1 payload")
             } catch (e: IllegalArgumentException) {
-                assertEquals("This pairing code is from an older server. Update Whisper Unchained Server, then scan again.", e.message)
+                assertEquals("This pairing code is from an older server. Update Whisper Unchained on your PC, then scan again.", e.message)
             }
         } else {
             val payload = SettingsRepository.parseAndValidateQrPayload(json)
@@ -41,7 +41,7 @@ class QrPayloadValidationTest {
                 SettingsRepository.parseAndValidateQrPayload(json)
                 fail("Expected IllegalArgumentException in play flavor for v1 payload")
             } catch (e: IllegalArgumentException) {
-                assertEquals("This pairing code is from an older server. Update Whisper Unchained Server, then scan again.", e.message)
+                assertEquals("This pairing code is from an older server. Update Whisper Unchained on your PC, then scan again.", e.message)
             }
         } else {
             val payload = SettingsRepository.parseAndValidateQrPayload(json)
@@ -59,7 +59,7 @@ class QrPayloadValidationTest {
                 SettingsRepository.parseAndValidateQrPayload(json)
                 fail("Expected IllegalArgumentException in play flavor for v1 payload")
             } catch (e: IllegalArgumentException) {
-                assertEquals("This pairing code is from an older server. Update Whisper Unchained Server, then scan again.", e.message)
+                assertEquals("This pairing code is from an older server. Update Whisper Unchained on your PC, then scan again.", e.message)
             }
         } else {
             val payload = SettingsRepository.parseAndValidateQrPayload(json)

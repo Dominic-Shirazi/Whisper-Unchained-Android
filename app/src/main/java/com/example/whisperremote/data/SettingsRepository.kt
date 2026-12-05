@@ -509,9 +509,10 @@ class SettingsRepository(context: Context) {
                 }
 
                 // In Play flavor, reject v1 cleartext/unpinned payloads per contract 06 §2 & §3.3
+                // Reason for edit: Replace "Whisper Unchained Server" product name with plain wording per F-84 §1
                 if (BuildConfig.FLAVOR == "play" && (scheme == "http" || version == 1)) {
                     Log.w(TAG, "Play flavor rejects unpinned v1 or http payload")
-                    throw IllegalArgumentException("This pairing code is from an older server. Update Whisper Unchained Server, then scan again.")
+                    throw IllegalArgumentException("This pairing code is from an older server. Update Whisper Unchained on your PC, then scan again.")
                 }
 
                 // Ensure path ends with /v1 (or append it)
@@ -1066,6 +1067,7 @@ class SettingsRepository(context: Context) {
         get() = getPlainString("cached_server_name_corrections_json", "")
         set(value) = putPlainString("cached_server_name_corrections_json", value)
 
+    // Reason for edit: Make "hey Whisper" first in the default catchphrase order (hey Whisper, prompt AI, prompte I, end prompt) and fallback label per F-83 without altering saved lists
     // Reason for edit: Remove hardcoded "hey Whisper" and use "skills" wording in subtitle per F-62
     // Reason for edit: Cache trigger phrases and custom triggers count for instant Home screen subtitles per F-60
     var cachedTriggerPhrasesJson: String
@@ -1075,6 +1077,7 @@ class SettingsRepository(context: Context) {
     fun parseCachedTriggerPhrases(): List<TriggerPhrase> {
         val raw = cachedTriggerPhrasesJson
         if (raw.isBlank()) return listOf(
+            TriggerPhrase("hey Whisper", "edit"),
             TriggerPhrase("prompt AI", "edit"),
             TriggerPhrase("prompte I", "edit"),
             TriggerPhrase("end prompt", "end")
@@ -1084,6 +1087,7 @@ class SettingsRepository(context: Context) {
             (0 until arr.length()).map { TriggerPhrase.fromJson(arr.getJSONObject(it)) }
         } catch (e: Exception) {
             listOf(
+                TriggerPhrase("hey Whisper", "edit"),
                 TriggerPhrase("prompt AI", "edit"),
                 TriggerPhrase("prompte I", "edit"),
                 TriggerPhrase("end prompt", "end")
@@ -1116,7 +1120,7 @@ class SettingsRepository(context: Context) {
     fun getTriggersSubtitle(): String {
         if (usesPcAi()) {
             val phrases = parseCachedTriggerPhrases()
-            val firstEdit = phrases.firstOrNull { it.isEdit() }?.phrase ?: "prompt AI"
+            val firstEdit = phrases.firstOrNull { it.isEdit() }?.phrase ?: "hey Whisper"
             val customCount = cachedCustomTriggersCount
             return if (customCount > 0) {
                 val skillLabel = if (customCount == 1) "1 skill" else "$customCount skills"
@@ -1129,9 +1133,9 @@ class SettingsRepository(context: Context) {
             val localCount = getLocalSkills().size
             return if (localCount > 0) {
                 val skillLabel = if (localCount == 1) "1 skill" else "$localCount skills"
-                "prompt AI · $skillLabel"
+                "hey Whisper · $skillLabel"
             } else {
-                "prompt AI"
+                "hey Whisper"
             }
         }
         return "Set up on your PC"

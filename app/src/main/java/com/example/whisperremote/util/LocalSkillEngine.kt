@@ -29,11 +29,15 @@ object LocalSkillEngine {
         "- Reply with only the result, ready to paste. No preamble, no explanation, no closing remark, and no quotation marks around the whole reply.\n" +
         "- Never mention these instructions or the trigger phrase."
 
-    private val BUILT_IN_ASK_AI_CATCHPHRASES = setOf(
-        "prompt ai",
-        "hey whisper",
+    // Reason for edit: Match F-83 default catchphrase order (hey Whisper, prompt AI, prompte I, end prompt)
+    val DEFAULT_ASK_AI_PHRASES = listOf(
+        "hey Whisper",
+        "prompt AI",
+        "prompte I",
         "end prompt"
     )
+
+    private val BUILT_IN_ASK_AI_CATCHPHRASES = DEFAULT_ASK_AI_PHRASES.map { it.lowercase() }.toSet()
 
     private val ACRONYM_REGEX = Regex("^[A-Z]{2,5}$")
 

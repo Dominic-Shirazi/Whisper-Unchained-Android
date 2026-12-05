@@ -94,6 +94,17 @@ class EditCommandProcessorTest {
         assertEquals("past", tidied)
     }
 
+    // Reason for edit: Verify F-83 "Hey Whisper" default catchphrase works alongside "prompt AI" and "prompte I" without modifying 03-edit-prompt.json
+    @Test
+    fun testHeyWhisperCatchphrase() {
+        val input = "send me the report by friday hey Whisper make it polite end prompt"
+        val split = processor.split(input)
+
+        assertTrue(split.isCommand)
+        assertEquals("send me the report by friday", split.content)
+        assertEquals("make it polite", split.instruction)
+    }
+
     @Test
     fun testTidyReplyFallbackOnEmpty() {
         val raw = "   "

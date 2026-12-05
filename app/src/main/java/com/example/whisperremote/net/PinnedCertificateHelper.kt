@@ -1,8 +1,9 @@
 // This file provides certificate fingerprint computation, pinned TLS verification, and SSLContext configuration.
-// It is called by ApiClient when establishing HTTPS connections to Whisper Unchained Server or cloud endpoints.
+// It is called by ApiClient when establishing HTTPS connections to Whisper Unchained on your PC or cloud endpoints.
 // Inputs: Expected certificate SHA-256 fingerprint string (cert_sha256 from pairing QR payload v2), server X509Certificate chain.
 // Outputs: Custom X509TrustManager, HostnameVerifier, and SSLSocketFactory enforcing leaf certificate SHA-256 pin matching per contract 06 §3.
 // Conforms to contracts/06-https.md §3.
+// Reason for edit: Replace "Whisper Unchained Server" product name in pin-mismatch message with plain wording per F-84 §1 (certificate CN is never compared).
 
 package com.example.whisperremote.net
 
@@ -77,7 +78,7 @@ object PinnedCertificateHelper {
                 val leafFingerprint = computeSha256Fingerprint(leaf)
                 if (!leafFingerprint.equals(cleanPin, ignoreCase = true)) {
                     Log.e(TAG, "Pin mismatch! Expected: $cleanPin, got: $leafFingerprint")
-                    throw CertificateException("Your PC's security certificate changed. If you reinstalled Whisper Unchained Server, scan its pairing code again.")
+                    throw CertificateException("Your PC's security certificate changed. If you reinstalled Whisper Unchained on your PC, scan its pairing code again.")
                 }
             }
 

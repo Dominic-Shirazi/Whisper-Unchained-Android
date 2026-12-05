@@ -1,11 +1,12 @@
-// This file processes "prompt AI" voice edit commands.
-// It is called by ApiClient when transcribing with cloud presets.
+// This file processes "Hey Whisper" / "prompt AI" voice edit commands.
+// It is called by ApiClient when transcribing with cloud presets or on-device + AI service.
 // Inputs: raw transcript, prompt configuration JSON (03-edit-prompt.json).
 // Outputs: EditCommandSplit (detecting trigger phrases, extracting content & instruction), user prompt message, and tidied response.
-// It complies strictly with contracts/03-edit-commands.md.
+// It complies strictly with contracts/03-edit-commands.md and F-83.
 
 package com.example.whisperremote.util
 
+// Reason for edit: Include "hey Whisper" default catchphrase pattern ahead of 03-edit-prompt.json patterns without altering contracts/03-edit-prompt.json per F-83.
 // Reason for edit: Implemented voice edit command processor per contracts/03-edit-commands.md and 03-edit-prompt.json (K-5).
 
 import org.json.JSONObject
@@ -19,6 +20,10 @@ data class EditCommandSplit(
 
 class EditCommandProcessor(promptJsonString: String) {
 
+    companion object {
+        private const val HEY_WHISPER_PATTERN = "hey[\\W_]{0,3}whisper"
+    }
+
     private val json = JSONObject(promptJsonString)
     private val triggerPatterns: List<String>
     private val endPatterns: List<String>
@@ -31,9 +36,14 @@ class EditCommandProcessor(promptJsonString: String) {
     init {
         val triggersArr = json.getJSONArray("trigger_patterns")
         // Ignore any pattern containing the letters 'end' (contracts/03-edit-commands.md §1)
-        triggerPatterns = (0 until triggersArr.length())
+        val fromJson = (0 until triggersArr.length())
             .map { triggersArr.getString(it) }
             .filter { !it.contains("end", ignoreCase = true) }
+        triggerPatterns = if (fromJson.isNotEmpty() && fromJson.none { it.contains("whisper", ignoreCase = true) }) {
+            listOf(HEY_WHISPER_PATTERN) + fromJson
+        } else {
+            fromJson
+        }
 
         val endArr = json.getJSONArray("end_patterns")
         endPatterns = (0 until endArr.length()).map { endArr.getString(it) }

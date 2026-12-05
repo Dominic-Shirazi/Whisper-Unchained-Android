@@ -135,8 +135,8 @@ There is **no installer yet**: today a new user needs Python, the right GPU libr
 * **Finish on the Phone page:** show the pairing QR and the app download links.
 
 **Transcription source (built 2026-11-10):** the desktop (and the installer) can transcribe on this PC, on another
-PC running Whisper Unchained Server, or with a cloud service (Groq/OpenAI/OpenAI-compatible, user's key).
-**Still to do for cloud mode:** "prompt AI" commands and dictation cleanup need an editor LLM; give the desktop
+PC running Whisper Unchained, or with a cloud service (Groq/OpenAI/OpenAI-compatible, user's key).
+**Still to do for cloud mode:** "Hey Whisper" ("prompt AI") commands and dictation cleanup need an editor LLM; give the desktop
 client the same cloud cleanup path the app gets (contract 02), using a chat endpoint + key the user picks.
 
 **Play Store badge:** Google's official "Get it on Google Play" badge may be used to link to our own listing,
@@ -223,26 +223,24 @@ The floating button silently stops working, and the only fix is toggling Tailsca
      (Android 11+ package visibility). If it isn't installed, skip all of this and just show the connectivity message.
    * **Always-on VPN caveat:** With Always-on + "block connections without VPN", the off/on gap briefly blocks all traffic; this is
      the same thing the manual toggle does. Test that Always-on doesn't fight the `DISCONNECT_VPN` (it may reconnect by itself, which is fine).
-   * **Play Store:** Uses no special permission — just a broadcast to another app. Fine for both `play` and `full` flavors.
+   * **Play Store:** Uses no special permission — just a broadcast to another app.
    * Fall back to opening the Tailscale app if the broadcasts have no effect.
 5. **Don't lose the dictation:** If the server is unreachable after recording, keep the audio and auto-retry once the connection returns, then paste (or offer to copy).
 
 ---
 
-## 4. Play Store Compliance & Build Flavors
+## 4. Play Store Compliance
 
 > **Before the first Play upload:** change `applicationId` / `namespace` from `com.example.whisperremote` to a real
 > reverse-domain ID. Play rejects `com.example.*`, and the ID can never change after publishing.
 
 To prevent Google Play rejections related to sensitive permissions:
 
-### 4.1 Gradle Build Flavors (`app/build.gradle.kts`)
-* **`play` (Google Play Store distribution):**
+### 4.1 Google Play Permissions (`app/build.gradle.kts`)
+* **Google Play Store distribution (`com.cyrus_studio.dictation`):**
   * Permissions: `RECORD_AUDIO`, `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE_MICROPHONE`, `POST_NOTIFICATIONS`, `INTERNET`.
-  * Removed: `FOREGROUND_SERVICE_MEDIA_PROJECTION`.
+  * Excluded: `FOREGROUND_SERVICE_MEDIA_PROJECTION`.
   * Meets all Google Play policies with minimal audit hurdles.
-* **`full` (GitHub Releases / F-Droid / Personal Sideload):**
-  * Retains `FOREGROUND_SERVICE_MEDIA_PROJECTION` and `AudioPlaybackCaptureConfiguration` for transcribing app audio (YouTube, TikTok, podcasts).
 
 ---
 
@@ -251,13 +249,13 @@ To prevent Google Play rejections related to sensitive permissions:
 Phases 1 and 2 are done (Android v1.0.3, server v0.9.6).
 
 **Goal for V1: get the app ready for the Play Store** (permissions, disclosures, demo video, listing) with the current
-feature set, the split builds, the makeover, **and on-device transcription**: the Play app must work on its own,
+feature set, the makeover, **and on-device transcription**: the Play app must work on its own,
 without the user signing up for a cloud service or installing our server on other hardware. New features come after
 launch (§5.5).
 
 | Version | What | Notes |
 | :--- | :--- | :--- |
-| **v1.1** | **Split `play` / `full` flavors** (§4.1) | `play` = `com.cyrus_studio.dictation`: drops `FOREGROUND_SERVICE_MEDIA_PROJECTION` and the internal-audio switch. `full` = `com.cyrus_studio.dictation.full`, shown as "Whisper Unchained Full" (decided 2026-11-11; the suffix lets both sit side by side): keeps internal audio, relabeled without brand names (e.g. "Transcribe audio playing on this phone"; phone calls can't be captured). Both keep the AccessibilityService: Wispr Flow ships on Play the same way, with a prominent disclosure (§5.3). |
+| **v1.1** | **Play Store permissions compliance** (§4.1) | Package `com.cyrus_studio.dictation`: drops `FOREGROUND_SERVICE_MEDIA_PROJECTION`. Keeps the AccessibilityService: Wispr Flow ships on Play the same way, with a prominent disclosure (§5.3). |
 | **v1.2** | **UI makeover + first-run intro** (§5.1, §5.2) | Light and dark mode; the mic button keeps its brand color in both. |
 | **v1.3** | **On-device transcription (minimum)** (§5.4) | Tap to start, tap to stop, transcribe on the phone, name corrections on top. Used when no PC/cloud is set up, and as the automatic fallback when they can't be reached. An on-device LLM for cleanup is optional and can come later. |
 | **v1.4** | **Play Store submission** | Kit: `docs/PLAY_STORE.md` (forms, listing, video script) + `PRIVACY.md`. Published under Cyrus Studio LLC's **organization** account, so the 12-tester/14-day closed test (personal accounts only) doesn't apply. Data Safety, accessibility + foreground-service declarations with video, listing, badge (§2.8). |
@@ -330,7 +328,7 @@ Amical's Android bubble uses Amical's paid cloud models, not your desktop). That
 7. **History**: search past dictations, paste or copy again, raw vs. cleaned side by side, re-run cleanup. The transcript log already has the data.
 
 **Group D: voice editing**
-8. **Voice-edit selected text in any app**: highlight, hotkey/bubble, say "make this shorter". Reuses "prompt AI" (Aqua Voice and SpeakoFlow do this). `full` flavor on Android; desktop via copy-selection → edit → paste.
+8. **Voice-edit selected text in any app**: highlight, hotkey/bubble, say "make this shorter". Reuses "Hey Whisper" ("prompt AI") (Aqua Voice and SpeakoFlow do this). Android and desktop via copy-selection → edit → paste.
 
 **Group E: install and upkeep**
 9. **Auto-updates** with stable and beta channels, plus a **model manager** screen (§2.4).

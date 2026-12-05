@@ -746,8 +746,9 @@ class ScreenshotTest {
         repository.updateCachedServerNameCorrections(
             mapOf("kuburnetes" to "Kubernetes", "fast api" to "FastAPI", "tail scale" to "Tailscale")
         )
+        // Reason for edit: Update store fixture default phrase to "hey Whisper" per F-83
         repository.updateCachedTriggerPhrases(
-            listOf(TriggerPhrase("prompt AI", "edit"), TriggerPhrase("end prompt", "end"))
+            listOf(TriggerPhrase("hey Whisper", "edit"), TriggerPhrase("prompt AI", "edit"), TriggerPhrase("end prompt", "end"))
         )
         repository.cachedCustomTriggersCount = sampleStoreSkills.size
 
@@ -897,8 +898,9 @@ class ScreenshotTest {
     fun testStore03Skills() {
         repository.transcriptionTarget = TranscriptionTarget.PC.id
         repository.providerPreset = ProviderPreset.SELF_HOSTED
+        // Reason for edit: Update store fixture default phrase to "hey Whisper" per F-83
         repository.updateCachedTriggerPhrases(
-            listOf(TriggerPhrase("prompt AI", "edit"), TriggerPhrase("end prompt", "end"))
+            listOf(TriggerPhrase("hey Whisper", "edit"), TriggerPhrase("prompt AI", "edit"), TriggerPhrase("end prompt", "end"))
         )
         captureStore("03-skills") {
             WhisperTheme(darkTheme = true, dynamicColor = false) {

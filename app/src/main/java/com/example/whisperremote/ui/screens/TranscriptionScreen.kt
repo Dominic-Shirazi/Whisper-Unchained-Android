@@ -233,8 +233,9 @@ fun TranscriptionScreen(
                                     "Your PC is reached securely through Tailscale. Install Tailscale on this phone and sign in with the same account as your PC."
                                 is TailscaleDiagnosis.TailscaleNotConnected ->
                                     "Tailscale is installed but not connected. Open it and turn it on to reach your PC securely."
+                                // Reason for edit: Replace "Whisper Unchained Server" product name with plain wording per F-84 §1
                                 is TailscaleDiagnosis.ServerUnreachable ->
-                                    "Your PC didn't answer. Make sure Whisper Unchained Server is running and this phone is on the same Wi-Fi (or Tailscale)."
+                                    "Your PC didn't answer. Make sure Whisper Unchained is running on your PC and this phone is on the same Wi-Fi (or Tailscale)."
                             }
                         }
                     }
@@ -1355,10 +1356,11 @@ fun TranscriptionScreen(
                     }
 
                     // Language model for edits (Cloud-only, §3.2 item 4)
+                    // Reason for edit: Update visible catchphrase mention to 'Hey Whisper' per F-83
                     item {
                         SettingsGroup(
                             header = "Language model for edits",
-                            footer = "Used for 'prompt AI' voice commands when using cloud transcription.",
+                            footer = "Used for 'Hey Whisper' voice commands when using cloud transcription.",
                             modifier = Modifier.padding(bottom = WhisperTokens.GroupGap)
                         ) {
                             Column(modifier = Modifier.padding(20.dp)) {

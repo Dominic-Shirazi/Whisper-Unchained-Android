@@ -1,6 +1,6 @@
 # Whisper Unchained for Android
 
-A fast, private, floating-button dictation app that records audio, sends it to an OpenAI-compatible Whisper transcription server (such as your self-hosted desktop Whisper Unchained Server or cloud providers like Groq/OpenAI), and pastes the transcription directly into the active text field system-wide.
+A fast, private, floating-button dictation app that records audio, sends it to an OpenAI-compatible Whisper transcription server (such as Whisper Unchained on your PC or cloud providers like Groq/OpenAI), and pastes the transcription directly into the active text field system-wide.
 
 ## How It Works
 
@@ -8,7 +8,7 @@ A fast, private, floating-button dictation app that records audio, sends it to a
 2. Tap to record; tap again to finish.
 3. The audio is sent over HTTP to an OpenAI-compatible endpoint (`POST /v1/audio/transcriptions`).
 4. Trailing silence hint-loops and leading hint recitations are automatically sanitized (with strict rules preserving natural dictation).
-5. Voice edit commands (e.g. *"prompt AI, rewrite this as an email"*) are executed seamlessly.
+5. Voice edit commands (e.g. *"Hey Whisper, rewrite this as an email"*) are executed seamlessly.
 6. The transcription is injected into the currently focused text field via Android's Accessibility Service (or copied to the system clipboard in 1-tap chip mode).
 
 No cloud lock-in, zero telemetry — run it completely on your own hardware or with your personal API key.
@@ -16,13 +16,22 @@ No cloud lock-in, zero telemetry — run it completely on your own hardware or w
 ## Requirements
 
 - Android 12 or newer (API 31+)
-- A self-hosted Whisper server (such as [Whisper Unchained Server](https://github.com/Dominic-Shirazi/Whisper-Unchained-Server) or Speaches), cloud provider (Groq, OpenAI, OpenRouter), or local on-device transcription via sherpa-onnx (Parakeet TDT 110M int8)
+- A self-hosted Whisper server (such as [Whisper Unchained](https://github.com/Dominic-Shirazi/Whisper-Unchained-Server) on your PC or Speaches), cloud provider (Groq, OpenAI, OpenRouter), or local on-device transcription via sherpa-onnx (Parakeet TDT 110M int8)
 - Network access to the server (if using PC/cloud) — [Tailscale](https://tailscale.com/) works seamlessly for remote access
+
+## What's New in v1.3 (Build 45)
+
+- **"Hey Whisper" Default Catchphrase (F-83)**:
+  - Made `"hey Whisper"` the primary default catchphrase across the phone app (default order: `hey Whisper`, `prompt AI`, `prompte I`, `end prompt`), while keeping `"prompt AI"` and `"prompte I"` working and leaving already-saved catchphrase lists untouched.
+  - Updated visible catchphrase examples and placeholders across `TriggersScreen`, `WordsTriggersScreen`, `TranscriptionScreen`, and `strings.xml` to `"Hey Whisper"`, while continuing to show the user's first saved `"AI edit"` catchphrase wherever their real list is read.
+
+- **Unified Product Naming & Accessibility Label (F-84)**:
+  - Unified all user-facing PC app references to **Whisper Unchained** (`"Whisper Unchained on your PC"`) and updated the Android Accessibility service label and setup step to **Whisper Unchained**.
 
 ## What's New in v1.3 (Build 44)
 
-- **Neutral Package IDs & Play Store Compliance (F-82)**:
-  - Switched Play flavor `applicationId` to `com.cyrus_studio.dictation` and Full flavor to `com.cyrus_studio.dictation.full` (app display names remain **Whisper Unchained** and **Whisper Unchained Full**).
+- **Neutral Package ID & Play Store Compliance (F-82)**:
+  - Switched application ID to `com.cyrus_studio.dictation` (app display name remains **Whisper Unchained**).
   - Added the OpenAI non-affiliation notice to the **About** screen and `README.md`.
 - **Skills Row Layout Fix**:
   - Updated **Skills** rows so the skill name and catchphrase line get the full width next to the toggle switch, with **Edit** and **Remove** placed cleanly underneath to prevent awkward word wrapping.
@@ -85,9 +94,9 @@ No cloud lock-in, zero telemetry — run it completely on your own hardware or w
 
 ## What's New in v1.3 (Build 36)
 
-- **Fold Crash Fix, Smooth Dragging, Real IME-Aware Edit Box & Sideload Restricted Settings Guidance (F-75)**:
+- **Fold Crash Fix, Smooth Dragging, Real IME-Aware Edit Box & Restart Button (F-75)**:
   - **Skill Picker Crash Fix**: Replaced the Service-context `AlertDialog` in the recording Style Sheet (`FloatingButtonService.buildStyleSheetCard`) with inline expandable skill rows inside the sheet card, eliminating the `WindowManager$BadTokenException` crash when selecting a skill.
-  - **Sideload Restricted Settings Guidance & Restart Button**: Added a plain-language `"Allow restricted settings"` explanation and `"Open App info"` button in the Full flavor (`IntroScreen`, `PermissionsScreen`, and `FloatingButtonScreen`) when Accessibility is off, and updated `"Restart floating button"` to detect when Accessibility is off and lead the user straight to Accessibility Settings.
+  - **Restart Button Accessibility Check**: Updated `"Restart floating button"` to detect when Accessibility is off and lead the user straight to Accessibility Settings.
   - **IME-Aware Edit Box Positioning**: Replaced the fixed top margin on the typed instruction overlay with a padded host driven by real `WindowInsets.Type.ime()` + `AccessibilityWindowInfo.TYPE_INPUT_METHOD` window bounds (and re-applied on `onConfigurationChanged`), keeping the Edit box above the keyboard on Fold inner/cover displays and phones even when the keyboard is already open.
   - **Smooth Floating Button Drag & Pill Performance**: Ignored own-overlay `TYPE_WINDOW_CONTENT_CHANGED` events, paused content-changed accessibility work while dragging (`FloatingButtonService.isDraggingOverlay`), coalesced content-changed focus checks to 250 ms, removed synchronous accessibility IPC from `ACTION_DOWN`, and fast-pathed `getSelectedText()` when the focused field has a collapsed cursor.
 
@@ -114,7 +123,7 @@ No cloud lock-in, zero telemetry — run it completely on your own hardware or w
 
 - **Android 12+ Compatibility & Full-ABI Play Bundle (F-70)**:
   - Lowered `minSdk` from `34` to `31` (Android 12 or newer), expanding compatibility to Android 12, 12L, and 13 devices alongside Android 14+.
-  - Configured the Google Play App Bundle (`bundlePlayRelease`) to carry all native ABIs (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` from `sherpa-onnx-2.0.1.aar`, including 32-bit `armeabi-v7a` on-device speech support) while keeping the standalone GitHub APKs (`assemblePlayRelease` and `assembleFullRelease`) trimmed to `arm64-v8a` only.
+  - Configured the Google Play App Bundle (`bundlePlayRelease`) to carry all native ABIs (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` from `sherpa-onnx-2.0.1.aar`, including 32-bit `armeabi-v7a` on-device speech support) while keeping the standalone release APK (`assemblePlayRelease`) trimmed to `arm64-v8a` only.
 
 ## What's New in v1.3 (Build 31)
 
@@ -156,7 +165,7 @@ No cloud lock-in, zero telemetry — run it completely on your own hardware or w
 - **Grouped Home Navigation with Dynamic Subtitles (F-60 §2)**: Reorganized Home screen into labelled Material 3 sections matching the desktop settings layout:
   - **Your text**: Words (with live counts e.g. "42 words, 6 corrections"), Triggers (e.g. "hey Whisper · 3 custom"), and AI Editing.
   - **The button**: Floating button and Paste into apps.
-  - **This phone**: Permissions and Transcribe audio playing on this phone.
+  - **This phone**: Permissions.
   - **About**: Privacy policy, source code, and version details.
 
 ## What's New in v1.3 (Build 27)
@@ -172,7 +181,7 @@ No cloud lock-in, zero telemetry — run it completely on your own hardware or w
 
 - **Interactive Helper Words & Name Corrections Editor**: Edit vocabulary helper words and "Heard as → Write as" name corrections directly from the phone. Features row tap-to-edit dialogs, inline add fields, "+ Add a correction" dialogs, and instant removal with ~4s Undo snackbars.
 - **Floating Mic Retention on Silence (v1.3.0, versionCode 26)**: Floating mic button reliably returns to `IDLE` ready to record if the text box remains focused after a silent recording, quick tap, or empty response instead of vanishing.
-- **First-Run Setup & Sync Improvements (v1.3.0, versionCode 26)**: Accessibility setup instructions updated to match Samsung One UI navigation (`Installed apps` → `Whisper Unchained Dictation`); AI Editing switch automatically syncs PC `cleanup_always` on pairing and `/health` checks; and floating service auto-starts on setup finish, app resume, and accessibility connection.
+- **First-Run Setup & Sync Improvements (v1.3.0, versionCode 26)**: Accessibility setup instructions updated to match Samsung One UI navigation (`Installed apps` → `Whisper Unchained`); AI Editing switch automatically syncs PC `cleanup_always` on pairing and `/health` checks; and floating service auto-starts on setup finish, app resume, and accessibility connection.
 - **Hardened Offline Replay Queue (v1.3.0, versionCode 25)**: Replays queued mutations in strict order on reconnection. The 3-strike rule is narrowed strictly to 2xx responses with malformed/unparseable JSON bodies (`ParseError`). Authentication failures (401/403) preserve the queue indefinitely and prompt the user to re-scan pairing codes once. Server restarts (5xx, 429) and network blips keep mutations intact without counting strikes.
 - **Offline Mutation Queueing & A11y Badging**: Edits made while disconnected from the PC are queued locally in exact order and automatically replayed on the next successful `/health` check. Queued items are badged with clear textual `"waiting for your PC"` labels (text-based for color-blind accessibility).
 - **Immediate Local Reflection**: Edits and queued mutations immediately update cached server vocabulary and name corrections maps so on-device transcription (`sherpa-onnx`) and `TextRules` apply the updated spellings in real time before reaching the PC.
@@ -186,9 +195,9 @@ No cloud lock-in, zero telemetry — run it completely on your own hardware or w
 - **Out-of-the-Box Intro Sandbox**: Interactive first-run onboarding downloading default models in-place with instant local speech transcription—no PC or cloud accounts required out of the box.
 - **Robust Fallback Retention**: Preserves audio files as pending retries when on-device fallback fails (automatically polling and sending when the PC returns), with instant phone fallback when the PC is paused or loading models.
 - **Optimized 64-bit ABI Packaging**: Streamlined native packaging (`arm64-v8a`) reducing release APK sizes by ~97 MB (from 156.8 MB down to 59.2 MB).
-- **End-to-End Encrypted PC Connection (Pinned TLS)**: Zero-CA self-signed TLS verification using leaf certificate SHA-256 fingerprint matching (`cert_sha256`) from QR pairing payload v2, hostname verification anchoring to the cert pin, explicit certificate change detection ("Your PC's security certificate changed. If you reinstalled Whisper Unchained Server, scan its pairing code again."), cleartext traffic disabled in the Play build (`usesCleartextTraffic="false"`), and backward-compatibility upgrade banner for older HTTP pairings (Contract 06).
+- **End-to-End Encrypted PC Connection (Pinned TLS)**: Zero-CA self-signed TLS verification using leaf certificate SHA-256 fingerprint matching (`cert_sha256`) from QR pairing payload v2, hostname verification anchoring to the cert pin, explicit certificate change detection ("Your PC's security certificate changed. If you reinstalled Whisper Unchained on your PC, scan its pairing code again."), cleartext traffic disabled in the Play build (`usesCleartextTraffic="false"`), and backward-compatibility upgrade banner for older HTTP pairings (Contract 06).
 - **Home Wi-Fi Diagnostics & Setup Guidance**: Automatic detection of non-Tailscale LAN server pairings with one-tap Tailscale setup guidance, and post-scan connection diagnostics (Tailscale not installed / not connected / PC unreachable) (Contract 06 & F-37/F-38).
-- **Play Release & S25 Support**: Official `play` flavor distribution (`com.cyrus_studio.dictation`, versionName 1.3.0) featuring 3-choice engine picker (PC QR, Cloud API keys, or offline on-device), read-only demo practice box with floating mic button, scrollable accessibility disclosure, and automatic phone model backup cards.
+- **Play Release & S25 Support**: Official distribution (`com.cyrus_studio.dictation`, versionName 1.3.0) featuring 3-choice engine picker (PC QR, Cloud API keys, or offline on-device), read-only demo practice box with floating mic button, scrollable accessibility disclosure, and automatic phone model backup cards.
 
 ## What's New in v1.2 (UI Makeover + Intro Sandbox)
 
@@ -200,30 +209,17 @@ No cloud lock-in, zero telemetry — run it completely on your own hardware or w
 - **Google Play Policy Compliance**: Strict exclusion of sensitive password, PIN, and payment fields from `DictationAccessibilityService`; immediate deletion of temporary audio files from app-private `cacheDir`; re-showable prominent Accessibility disclosure; and direct links to Privacy Policy (`https://whisperunchained.cyrus-studio.com/privacy/`).
 - **Roborazzi Screenshot Tests**: Automated JVM-based screenshot regression suite running on Robolectric across S25 phone, Galaxy Fold inner, and Galaxy Fold cover screen dimensions in both light and dark modes.
 
-## Distribution & Build Flavors (v1.2)
-
-Whisper Unchained is built with two distinct product flavors to ensure full Google Play policy compliance while preserving advanced internal-audio transcription for sideloaded installations:
-
-| Flavor | Package ID | App Name | Internal Audio (`FOREGROUND_SERVICE_MEDIA_PROJECTION`) | Target Audience |
-|---|---|---|---|---|
-| **`play`** | `com.cyrus_studio.dictation` | Whisper Unchained | **No** (manifest stripped, UI hidden, no projection code reachable) | Google Play Store distribution |
-| **`full`** | `com.cyrus_studio.dictation.full` | Whisper Unchained Full | **Yes** (audio capture from media playback, e.g. videos/podcasts; phone calls excluded) | GitHub Releases / F-Droid / Sideloading |
-
-Both flavors include the Accessibility Service with prominent disclosure for seamless text injection. Both flavors share identical signing keys and can be installed side-by-side on the same device.
-
 ## Permissions
 
-| Permission | Flavor | Purpose |
-|---|---|---|
-| `RECORD_AUDIO` | Both | Capture microphone input |
-| `SYSTEM_ALERT_WINDOW` | Both | Display the floating microphone button over other apps |
-| `POST_NOTIFICATIONS` | Both | Foreground service notifications (Android 13+) |
-| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | **Full only** | Direct battery optimization exemption prompt to prevent service sleep (Play build uses standard settings list per policy) |
-| `RECEIVE_BOOT_COMPLETED` | Both | Optionally auto-start the floating button service on device reboot |
-| `VIBRATE` | Both | Haptic ticks on recording style pill navigation |
-| `FOREGROUND_SERVICE_MICROPHONE` | Both | Microphone foreground service execution |
-| `FOREGROUND_SERVICE_MEDIA_PROJECTION` | **Full only** | Transcribe audio playing on this phone |
-| Accessibility Service | Both | Automatically paste transcribed text into the focused input field |
+| Permission | Purpose |
+|---|---|
+| `RECORD_AUDIO` | Capture microphone input |
+| `SYSTEM_ALERT_WINDOW` | Display the floating microphone button over other apps |
+| `POST_NOTIFICATIONS` | Foreground service notifications (Android 13+) |
+| `RECEIVE_BOOT_COMPLETED` | Optionally auto-start the floating button service on device reboot |
+| `VIBRATE` | Haptic ticks on recording style pill navigation |
+| `FOREGROUND_SERVICE_MICROPHONE` | Microphone foreground service execution |
+| Accessibility Service | Automatically paste transcribed text into the focused input field |
 
 ## Key Features
 
@@ -243,8 +239,8 @@ Both flavors include the Accessibility Service with prominent disclosure for sea
   - *Transcription*: Camera QR pairing, provider presets, server address, API key, model selection card (read-only for Self-Hosted, card dropdown for Groq/OpenAI, free text for Custom), and Test Connection button with contextual status messages.
   - *Words & Triggers*: Shared vocabulary hints with real-time character budget counter, read-only "from name corrections" server list, "Heard as → Write as" name corrections (synced from desktop on Self-Hosted, editable locally on Cloud), and informational display of voice edit triggers.
   - *AI Editing*: Dictation cleanup toggle, punctuation rules, rewrite style, tone control (neutral, professional, casual, friendly), conciseness/shorten, emoji insertion, and cloud chat completion configuration.
-  - *Phone*: Injection mode (Accessibility auto-paste vs Clipboard chip), contextual permission shortcuts (Accessibility, Appear on Top, Internal Audio), and device behavior switches (Auto-restart Tailscale, Boot launch).
-- **Voice Edit Commands ("prompt AI")**: Real-time voice commands ([`contracts/03-edit-commands.md`](file:///contracts/03-edit-commands.md)) triggered by saying *"prompt AI"* (with optional *"end prompt"*). Injects the transcription directly into the LLM edit pipeline and pastes the resulting answer.
+  - *Phone*: Injection mode (Accessibility auto-paste vs Clipboard chip), contextual permission shortcuts (Accessibility and Appear on Top), and device behavior switches (Auto-restart Tailscale, Boot launch).
+- **Voice Edit Commands ("Hey Whisper")**: Real-time voice commands ([`contracts/03-edit-commands.md`](file:///contracts/03-edit-commands.md)) triggered by saying *"Hey Whisper"* (or *"prompt AI"*, with optional *"end prompt"*). Injects the transcription directly into the LLM edit pipeline and pastes the resulting answer.
 - **Strict Hint Echo Sanitization**: Conforms to [`contracts/01 §10`](file:///contracts/01-transcription-api.md): preserves natural spoken phrases containing hint words while reliably stripping degenerate 3+ repetition hallucination loops caused by silence.
 - **Recording Style Pill & Sheet (Contracts F-6 & F-7)**:
   - While recording, the mic label moves above the button, and an interactive style pill appears beneath it.
@@ -259,7 +255,7 @@ Both flavors include the Accessibility Service with prominent disclosure for sea
 - **Dual Injection Modes**:
   - *Accessibility Service*: Instant auto-paste into active input fields.
   - *Clipboard Fallback*: Privacy-friendly alternative for users who prefer not to grant Accessibility permissions.
-- **Quick Permission Shortcuts**: Direct one-tap buttons in settings to jump straight to Accessibility Settings, "Appear on Top" (Overlay) permission, and Internal Audio capture.
+- **Quick Permission Shortcuts**: Direct one-tap buttons in settings to jump straight to Accessibility Settings and "Appear on Top" (Overlay) permission.
 - **Tailscale Health & Auto-Recovery**: Monitors connection health and automatically dispatches recovery intents to Tailscale when VPN drops occur.
 - **Reboot Auto-Start**: Configurable option to launch the floating button automatically on device boot.
 
@@ -272,7 +268,7 @@ Both flavors include the Accessibility Service with prominent disclosure for sea
    ```
 3. Or configure manually: choose **Self-Hosted**, **Groq Cloud**, **OpenAI**, or **Custom Endpoint**.
 4. Tap **Test Connection** to verify that your server or provider responds.
-5. In the **Phone** tab, grant required permissions (Microphone, Notifications, and Display over other apps), and enable **Whisper Unchained Dictation** in Accessibility Settings.
+5. In **Permissions**, grant required permissions (Microphone, Notifications, and Display over other apps), and enable **Whisper Unchained** in Accessibility Settings.
 6. All changes auto-save immediately.
 
 ## Building from Source
@@ -284,13 +280,11 @@ cd Whisper-Unchained-Android
 # Run unit tests
 ./gradlew test
 
-# Build release APKs for both flavors
-./gradlew :app:assemblePlayRelease :app:assembleFullRelease
+# Build release APK
+./gradlew :app:assemblePlayRelease
 ```
 
-Release APKs are output to:
-- Play flavor: `app/build/outputs/apk/play/release/app-play-release.apk`
-- Full flavor: `app/build/outputs/apk/full/release/app-full-release.apk`
+Release APK is output to `app/build/outputs/apk/play/release/app-play-release.apk`.
 
 Open in Android Studio (Ladybug or newer) for full IDE support.
 

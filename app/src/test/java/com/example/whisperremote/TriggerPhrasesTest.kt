@@ -190,7 +190,18 @@ class TriggerPhrasesTest {
 
     @Test
     fun testHomeScreenTriggersSubtitle() {
+        // Reason for edit: Verify F-83 default catchphrase order (hey Whisper, prompt AI, prompte I, end prompt) and preserved user-saved phrase lists
         repository.transcriptionTarget = TranscriptionTarget.PC.id
+        repository.cachedTriggerPhrasesJson = ""
+        val defaults = repository.parseCachedTriggerPhrases()
+        assertEquals(
+            listOf("hey Whisper", "prompt AI", "prompte I", "end prompt"),
+            defaults.map { it.phrase }
+        )
+        repository.cachedCustomTriggersCount = 0
+        assertEquals("hey Whisper", repository.getTriggersSubtitle())
+
+        // Saved custom phrase list is NOT reordered or migrated
         val phrases = listOf(
             TriggerPhrase("prompt AI", "edit"),
             TriggerPhrase("end prompt", "end")
@@ -1144,7 +1155,7 @@ class TriggerPhrasesTest {
             repository.saveLocalSkills(listOf(longSkill))
 
             assertTrue(repository.usesLocalSkills())
-            assertEquals("prompt AI · 1 skill", repository.getTriggersSubtitle())
+            assertEquals("hey Whisper · 1 skill", repository.getTriggersSubtitle())
 
             val floatService = Robolectric.buildService(FloatingButtonService::class.java).create().get()
             val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

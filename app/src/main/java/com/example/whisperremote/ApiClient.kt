@@ -2244,8 +2244,9 @@ class ApiClient(private val context: Context) {
     }
 
     companion object {
+        // Reason for edit: Replace "Whisper Unchained Server" product name with plain wording per F-84 §1
         const val CERT_MISMATCH_MESSAGE =
-            "Your PC's security certificate changed. If you reinstalled Whisper Unchained Server, scan its pairing code again."
+            "Your PC's security certificate changed. If you reinstalled Whisper Unchained on your PC, scan its pairing code again."
 
         /**
          * Extracts readable error messages from OpenAI-style JSON responses:

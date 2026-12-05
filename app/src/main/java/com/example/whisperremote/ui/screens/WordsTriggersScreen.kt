@@ -1004,10 +1004,12 @@ fun WordsTriggersScreen(
             }
 
             // Group 4: Voice Edit Triggers
+            // Reason for edit: Show user's first edit catchphrase when available and default visible examples to "Hey Whisper" per F-83
             item {
+                val activeEditPhrase = repository.parseCachedTriggerPhrases().firstOrNull { it.isEdit() }?.phrase ?: "hey Whisper"
                 SettingsGroup(
                     header = "Voice Commands",
-                    footer = "Say 'prompt AI' during recording to send your instructions directly to the AI model.",
+                    footer = "Say 'Hey Whisper' during recording to send your instructions directly to the AI model.",
                     modifier = Modifier.padding(bottom = WhisperTokens.GroupGap)
                 ) {
                     Box(
@@ -1017,13 +1019,13 @@ fun WordsTriggersScreen(
                     ) {
                         Column {
                             Text(
-                                text = "Active catchphrase for asking the AI: \"prompt AI\"",
+                                text = "Active catchphrase for asking the AI: \"$activeEditPhrase\"",
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Example: \"prompt AI, rewrite this as an email\" — executes the command and pastes the resulting text directly into your app.",
+                                text = "Example: \"Hey Whisper, rewrite this as an email\" — executes the command and pastes the resulting text directly into your app.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

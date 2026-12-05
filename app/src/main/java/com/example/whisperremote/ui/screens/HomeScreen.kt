@@ -212,8 +212,9 @@ fun HomeScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
+                            // Reason for edit: Replace "Whisper Unchained Server" product name with plain wording per F-84 §1
                             Text(
-                                text = "Your PC connection is now encrypted. Update Whisper Unchained Server on your PC, then scan its new pairing code.",
+                                text = "Your PC connection is now encrypted. Update Whisper Unchained on your PC, then scan its new pairing code.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
