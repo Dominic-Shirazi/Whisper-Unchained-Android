@@ -211,6 +211,11 @@ with: An AI service" and no PC, skills work, kept on the phone.
    same Add / ✓ Added / Update) all work against this list when no PC is paired. The phone does the checks the
    PC does (no catchphrase used twice, none equal to a catchphrase for asking the AI) with the same messages,
    in today's words.
+   **Added 2026-12-04 (build 46):** the catchphrases for asking the AI are also kept on the phone when no PC
+   is paired, so "What you say to ask the AI" works there (before, every change failed with "Server URL is
+   not configured"). Same rules as contract 01 §13, plus: not a catchphrase a skill already uses. A list the
+   person never changed, or restored, is matched by the built-in patterns as before; a changed list is matched
+   the way skill catchphrases are. Once a PC is paired, the PC's list is the list.
 2. **Which list.** A PC paired: the PC's list is the list, as now, in every mode. No PC: the phone's list. Never
    merge them silently. When a phone with its own skills is first paired with a PC, offer once: "Copy your N
    skills to your PC?" (POST them as §11 `set`; skip any whose catchphrase the PC refuses and say which).
