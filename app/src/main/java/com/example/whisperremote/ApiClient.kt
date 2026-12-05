@@ -1745,7 +1745,7 @@ class ApiClient(private val context: Context) {
         // 0. Resolve edit command start index first so an earlier AI-edit catchphrase beats a later skill catchphrase (§7 item 3)
         val editProcessor: EditCommandProcessor? = try {
             val editPromptJson = context.assets.open("03-edit-prompt.json").bufferedReader().use { it.readText() }
-            EditCommandProcessor(editPromptJson)
+            EditCommandProcessor(editPromptJson, repository.ownAskAiPhrases())
         } catch (e: Exception) {
             Log.w("ApiClient", "Error loading 03-edit-prompt.json for F-78/F-79", e)
             null
@@ -2042,7 +2042,7 @@ class ApiClient(private val context: Context) {
     ) {
         try {
             val editPromptJson = context.assets.open("03-edit-prompt.json").bufferedReader().use { it.readText() }
-            val editProcessor = EditCommandProcessor(editPromptJson)
+            val editProcessor = EditCommandProcessor(editPromptJson, repository.ownAskAiPhrases())
             val split = editProcessor.split(text)
 
             if (split.isCommand) {

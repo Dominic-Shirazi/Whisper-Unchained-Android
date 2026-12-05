@@ -202,6 +202,28 @@ fun TriggersScreen(
     }
 
     fun savePhrasesList(newList: List<TriggerPhrase>, onComplete: ((String?) -> Unit)? = null) {
+        // Reason for edit: build 46. With no PC paired the list is kept on this phone; before, every change
+        // failed with "Server URL is not configured".
+        if (isLocalSkillsMode) {
+            val (clean, err) = com.example.whisperremote.util.LocalSkillEngine.validateAskAiPhrases(
+                newList, repository.getLocalSkills()
+            )
+            if (clean == null) {
+                val msg = err ?: "That didn't work"
+                onComplete?.invoke(msg)
+                coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
+                return
+            }
+            if (clean == ORIGINAL_DEFAULT_PHRASES) {
+                repository.cachedTriggerPhrasesJson = ""   // the built-in ones, matched the forgiving way
+            } else {
+                repository.updateCachedTriggerPhrases(clean)
+            }
+            triggerPhrases = clean
+            onComplete?.invoke(null)
+            return
+        }
+
         val prev = triggerPhrases
         triggerPhrases = newList
 
@@ -1025,7 +1047,8 @@ fun TriggersScreen(
                                         phrases = lines,
                                         prompt = trimmedPrompt,
                                         existingSkills = customTriggers,
-                                        editingId = initialSkill?.id
+                                        editingId = initialSkill?.id,
+                                        askAiPhrases = triggerPhrases.map { it.phrase }
                                     )
                                     if (validationError != null) {
                                         errorMessage = validationError
@@ -1402,7 +1425,8 @@ fun TriggersScreen(
                         phrases = newTrigger.phrases,
                         prompt = newTrigger.prompt,
                         existingSkills = customTriggers,
-                        editingId = existingById?.id
+                        editingId = existingById?.id,
+                        askAiPhrases = triggerPhrases.map { it.phrase }
                     )
                     if (validationError != null) {
                         coroutineScope.launch { snackbarHostState.showSnackbar(validationError) }

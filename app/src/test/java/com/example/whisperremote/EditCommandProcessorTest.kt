@@ -9,6 +9,8 @@ package com.example.whisperremote
 import com.example.whisperremote.util.EditCommandProcessor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -28,6 +30,51 @@ class EditCommandProcessorTest {
         )
         val file = candidates.find { it.exists() } ?: throw IllegalStateException("Edit prompt json not found in ${File(".").absolutePath}")
         processor = EditCommandProcessor(file.readText())
+    }
+
+    // Build 46: a phone with no PC uses the person's own catchphrase list.
+    private fun own(vararg rows: Pair<String, String>) =
+        rows.map { com.example.whisperremote.data.TriggerPhrase(it.first, it.second) }
+
+    private fun promptJson(): String = listOf(
+        File("src/main/assets/03-edit-prompt.json"), File("app/src/main/assets/03-edit-prompt.json")
+    ).first { it.exists() }.readText()
+
+    @Test
+    fun ownPhrasesReplaceTheBuiltInOnes() {
+        val p = EditCommandProcessor(promptJson(), own("okay computer" to "edit", "that is all" to "end"))
+        val split = p.split("The meeting is at noon. Okay, computer, make it formal. That is all")
+        assertTrue(split.isCommand)
+        assertEquals("The meeting is at noon", split.content)
+        assertEquals("make it formal", split.instruction)
+        // A phrase the person removed no longer fires.
+        assertFalse(p.split("We wrote a prompt AI can follow").isCommand)
+        assertFalse(p.split("Hey Whisper, make it formal").isCommand)
+    }
+
+    @Test
+    fun ownPhrasesWithAnAcronymMatchItSpelledOut() {
+        val p = EditCommandProcessor(promptJson(), own("ask AI" to "edit"))
+        assertTrue(p.split("Lunch at one. Ask A.I. make it polite").isCommand)
+    }
+
+    @Test
+    fun aListWithoutAnEditPhraseFallsBackToTheBuiltInOnes() {
+        val p = EditCommandProcessor(promptJson(), own("that is all" to "end"))
+        assertTrue(p.split("Lunch at one. Hey Whisper, make it polite").isCommand)
+        assertTrue(EditCommandProcessor(promptJson(), null).split("Lunch at one. Prompt AI, make it polite").isCommand)
+    }
+
+    @Test
+    fun validateAskAiPhrasesFollowsThePcRules() {
+        val v = com.example.whisperremote.util.LocalSkillEngine::validateAskAiPhrases
+        val (clean, err) = v(own("  \"Jarvis!\" " to "edit", "" to "edit", "end  prompt" to "end"), emptyList())
+        assertNull(err)
+        assertEquals(own("Jarvis" to "edit", "end prompt" to "end"), clean)
+        assertNotNull(v(own("end prompt" to "end"), emptyList()).second)            // no edit phrase
+        assertNotNull(v(own("a, b" to "edit"), emptyList()).second)                // comma
+        assertNotNull(v(own("jarvis" to "edit", "Jarvis" to "edit"), emptyList()).second)  // twice
+        assertNotNull(v(own("42" to "edit"), emptyList()).second)                  // no letter
     }
 
     @Test

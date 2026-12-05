@@ -9,6 +9,7 @@ package com.example.whisperremote.util
 // Reason for creation: Modular local skill engine for F-79 (skills with no PC) per contracts/05-on-device.md §7.
 
 import com.example.whisperremote.data.CustomTrigger
+import com.example.whisperremote.data.TriggerPhrase
 import java.util.regex.Pattern
 
 data class LocalSkillMatch(
@@ -37,7 +38,45 @@ object LocalSkillEngine {
         "end prompt"
     )
 
-    private val BUILT_IN_ASK_AI_CATCHPHRASES = DEFAULT_ASK_AI_PHRASES.map { it.lowercase() }.toSet()
+    private fun normPhrase(p: String) = p.trim().lowercase().replace(Regex("\\s+"), " ")
+
+    /**
+     * Checks a list of catchphrases for asking the AI that is kept on the phone (no PC paired).
+     * Same rules as the PC (contract 01 §13). Returns the tidied list, or a message to show.
+     * Reason for edit: build 46, the catchphrase editor works without a PC.
+     */
+    fun validateAskAiPhrases(
+        phrases: List<TriggerPhrase>,
+        skills: List<CustomTrigger>
+    ): Pair<List<TriggerPhrase>?, String?> {
+        val out = mutableListOf<TriggerPhrase>()
+        val seen = mutableSetOf<String>()
+        for (row in phrases) {
+            val raw = row.phrase.trim()
+            if (raw.isEmpty()) continue
+            if (raw.contains(',') || raw.contains('\n') || raw.contains('\r')) {
+                return null to "Catchphrase \"${raw.take(60)}\" can't contain commas or line breaks."
+            }
+            val phrase = raw.replace(Regex("^[\\W_]+|[\\W_]+$"), "").replace(Regex("\\s+"), " ")
+            if (phrase.none { it.isLetter() }) {
+                return null to "Catchphrase \"${raw.take(60)}\" needs at least one letter."
+            }
+            if (phrase.length < 2) return null to "Catchphrase \"$raw\" is too short (2 letters minimum)."
+            if (phrase.length > 60) {
+                return null to "Catchphrase \"${raw.take(30)}...\" is too long (60 characters maximum)."
+            }
+            if (!row.isEdit() && !row.isEnd()) return null to "Catchphrase \"$phrase\": choose what it does."
+            val norm = normPhrase(phrase)
+            if (!seen.add(norm)) return null to "Catchphrase \"$phrase\" is listed twice."
+            val skill = skills.firstOrNull { s -> s.phrases.any { normPhrase(it) == norm } }
+            if (skill != null) {
+                return null to "Catchphrase \"$phrase\" is already used by skill \"${skill.name}\"."
+            }
+            out.add(TriggerPhrase(phrase, if (row.isEdit()) "edit" else "end"))
+        }
+        if (out.none { it.isEdit() }) return null to "Keep at least one catchphrase that starts an AI edit"
+        return out to null
+    }
 
     private val ACRONYM_REGEX = Regex("^[A-Z]{2,5}$")
 
@@ -190,8 +229,11 @@ object LocalSkillEngine {
         phrases: List<String>,
         prompt: String,
         existingSkills: List<CustomTrigger>,
-        editingId: String? = null
+        editingId: String? = null,
+        // Reason for edit: build 46, the person's own list when it is kept on the phone
+        askAiPhrases: Collection<String> = DEFAULT_ASK_AI_PHRASES
     ): String? {
+        val askAi = askAiPhrases.map { normPhrase(it) }.toSet()
         val trimmedName = name.trim()
         if (trimmedName.isEmpty() || trimmedName.length > 40) {
             return "Name must be between 1 and 40 characters"
@@ -209,7 +251,7 @@ object LocalSkillEngine {
             if (!seenInThisSkill.add(norm)) {
                 return "Catchphrase \"$p\" is listed more than once."
             }
-            if (BUILT_IN_ASK_AI_CATCHPHRASES.contains(norm)) {
+            if (askAi.contains(norm)) {
                 return "Catchphrase \"$p\" is already one of your catchphrases for asking the AI."
             }
             for (other in existingSkills) {

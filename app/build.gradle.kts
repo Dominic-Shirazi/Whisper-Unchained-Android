@@ -60,7 +60,8 @@ android {
         // Reason for edit: Lower minSdk from 34 to 31 (Android 12+) and bump versionCode to 32 per F-70
         minSdk = 31
         targetSdk = 36
-        versionCode = 45
+        // Reason for edit: Build 46: catchphrases for asking the AI can be changed on a phone with no PC
+        versionCode = 46
         versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

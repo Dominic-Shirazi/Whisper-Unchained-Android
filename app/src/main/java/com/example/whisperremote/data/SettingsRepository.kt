@@ -1095,6 +1095,13 @@ class SettingsRepository(context: Context) {
         }
     }
 
+    // Reason for edit: build 46. The person's own catchphrases for asking the AI, when this phone works
+    // without a PC and the list was changed here. Null: the built-in ones apply.
+    fun ownAskAiPhrases(): List<TriggerPhrase>? {
+        if (hasPairedPc() || cachedTriggerPhrasesJson.isBlank()) return null
+        return parseCachedTriggerPhrases()
+    }
+
     fun updateCachedTriggerPhrases(phrases: List<TriggerPhrase>) {
         val arr = JSONArray()
         phrases.forEach { arr.put(it.toJson()) }

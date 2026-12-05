@@ -9,6 +9,7 @@ package com.example.whisperremote.util
 // Reason for edit: Include "hey Whisper" default catchphrase pattern ahead of 03-edit-prompt.json patterns without altering contracts/03-edit-prompt.json per F-83.
 // Reason for edit: Implemented voice edit command processor per contracts/03-edit-commands.md and 03-edit-prompt.json (K-5).
 
+import com.example.whisperremote.data.TriggerPhrase
 import org.json.JSONObject
 
 data class EditCommandSplit(
@@ -18,7 +19,9 @@ data class EditCommandSplit(
     val original: String
 )
 
-class EditCommandProcessor(promptJsonString: String) {
+// Reason for edit: ownPhrases is the person's own catchphrase list on a phone with no PC (build 46).
+// Null or without an "edit" phrase: the built-in patterns are used, as before.
+class EditCommandProcessor(promptJsonString: String, ownPhrases: List<TriggerPhrase>? = null) {
 
     companion object {
         private const val HEY_WHISPER_PATTERN = "hey[\\W_]{0,3}whisper"
@@ -39,14 +42,23 @@ class EditCommandProcessor(promptJsonString: String) {
         val fromJson = (0 until triggersArr.length())
             .map { triggersArr.getString(it) }
             .filter { !it.contains("end", ignoreCase = true) }
-        triggerPatterns = if (fromJson.isNotEmpty() && fromJson.none { it.contains("whisper", ignoreCase = true) }) {
+        val own = ownPhrases.orEmpty()
+        val ownEdit = own.filter { it.isEdit() }
+            .mapNotNull { LocalSkillEngine.compileCatchphraseRegex(it.phrase)?.pattern }
+        triggerPatterns = if (ownEdit.isNotEmpty()) {
+            ownEdit
+        } else if (fromJson.isNotEmpty() && fromJson.none { it.contains("whisper", ignoreCase = true) }) {
             listOf(HEY_WHISPER_PATTERN) + fromJson
         } else {
             fromJson
         }
 
         val endArr = json.getJSONArray("end_patterns")
-        endPatterns = (0 until endArr.length()).map { endArr.getString(it) }
+        endPatterns = if (ownEdit.isNotEmpty()) {
+            own.filter { it.isEnd() }.mapNotNull { LocalSkillEngine.compileCatchphraseRegex(it.phrase)?.pattern }
+        } else {
+            (0 until endArr.length()).map { endArr.getString(it) }
+        }
 
         stripChars = json.optString("strip_chars", " \t\n,.;:!?-")
         systemPrompt = json.getString("system_prompt")
